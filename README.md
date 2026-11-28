@@ -7,3 +7,6 @@
 - [Diskrétna Matematika: riešenia cvičení z učebnice pre sekcie 1,2,3,6,7](https://mamrk33.github.io/random/AI/diskretna_matematika_riesenia.html)
 
 - [Logické Systémy: riešenia niektorých predchádzajúcich zápočtov](https://mamrk33.github.io/random/AI/pisomka_z_logickych_systemov.html)
+
+# !!! Notice !!!
+## There is now an index.html - its purpose is basically beautified README for this project [Link](https://mamrk33.github.io/random/index.html)
