@@ -9,4 +9,5 @@
 - [Logické Systémy: riešenia niektorých predchádzajúcich zápočtov](https://mamrk33.github.io/random/AI/pisomka_z_logickych_systemov.html)
 
 # !!! Notice !!!
-## There is now an index.html - its purpose is basically beautified README for this project [Link](https://mamrk33.github.io/random/index.html)
+## There is now an [index.html](https://mamrk33.github.io/random/index.html) - its purpose is basically beautified README for this project 
+**new files/pages/programs would be mentioned in the index first and foremost, and this README would be updated only occasionaly**
