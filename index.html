@@ -7,13 +7,24 @@
 <meta name="description" content="Random things I decided to make shareable: small tools, programs and study pages.">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#f3f2ef" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#18191c" media="(prefers-color-scheme: dark)">
-
-<!-- Apply the saved theme before first paint (prevents a flash) -->
+<meta name="theme-color" content="#181716" media="(prefers-color-scheme: dark)">
+ 
+<!-- Apply the saved theme/accent and work out the active mode before first paint (prevents a flash).
+     data-theme = what was picked (system/light/dark/black); data-mode = what is actually shown (light/dark/black). -->
 <script>
-  try { var t = localStorage.getItem("theme"); if (["system", "light", "dark", "black"].indexOf(t) > -1) document.documentElement.dataset.theme = t; } catch (e) {}
+  (function () {
+    var r = document.documentElement, t = "system", a = null;
+    try {
+      var s = localStorage.getItem("theme");
+      if (["system", "light", "dark", "black"].indexOf(s) > -1) t = s;
+      a = localStorage.getItem("accent");
+    } catch (e) {}
+    r.dataset.theme = t;
+    if (a && /^[a-z]{3,12}$/.test(a)) r.dataset.accent = a;
+    r.dataset.mode = t === "system" ? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light") : t;
+  })();
 </script>
-
+ 
 <!-- ╔══════════════════════════════════════════════════════════════════╗
      ║  ADD NEW THINGS HERE                                             ║
      ║  Copy one { ... }, paste it into the list, edit the fields.      ║
@@ -21,8 +32,10 @@
      ║  icon is optional: an emoji ("🧮") or an image path ("img/a.svg") ║
      ╚══════════════════════════════════════════════════════════════════╝ -->
 <script>
-const ACCENT = "crimson";   // "crimson" or "gold"
-
+// Default accent: "ruby", "gold", "copper", "emerald", "cobalt" or "silver".
+// (A visitor's own pick from the little swatch button is remembered and wins over this.)
+const ACCENT = "ruby";
+ 
 const PROJECTS = [
   {
     title: "Diskrétna matematika",
@@ -34,7 +47,7 @@ const PROJECTS = [
     description: "Riešenia niektorých predchádzajúcich zápočtov.",
     href: "AI/pisomka_z_logickych_systemov.html",
   },
-
+ 
   // ➕ Template:
   // {
   //   title: "My new tool",
@@ -43,49 +56,189 @@ const PROJECTS = [
   //   icon: "img/my-new-tool.svg",   // optional
   // },
 ];
-
-document.documentElement.dataset.accent = ACCENT;   // (leave this line as is)
+ 
+if (!document.documentElement.dataset.accent) document.documentElement.dataset.accent = ACCENT;   // (leave this line as is)
 </script>
-
+ 
 <style>
+  /* ── Colours ──────────────────────────────────────────────────────────
+     light-dark(LIGHT, DARK). "system" follows the OS: light, or the dark grey mode. */
   :root {
-    color-scheme: light dark;   /* "system" follows the OS: light, or the dark grey mode */
-
-    --bg:        light-dark(#f3f2ef, #18191c);
-    --surface:   light-dark(#ffffff, #1f2024);
-    --raise:     light-dark(#ebe9e4, #292a30);
-    --border:    light-dark(#d1cec7, #33343b);
-    --border-hi: light-dark(#a19d94, #4b4c56);
-    --text:      light-dark(#16151a, #e9e9ec);
-    --muted:     light-dark(#585660, #a4a5ad);
-    --accent:    light-dark(#b3112f, #e0213f);
-    --halo:      light-dark(color-mix(in srgb, var(--accent) 7%, transparent),
-                            color-mix(in srgb, var(--accent) 10%, transparent));
-
+    color-scheme: light dark;
+ 
+    --bg:        light-dark(#f3f2ef, #181716);
+    --surface:   light-dark(#ffffff, #201f1e);
+    --raise:     light-dark(#ebe9e4, #2b2a28);
+    --border:    light-dark(#d1cec7, #363431);
+    --border-hi: light-dark(#a19d94, #55514d);
+    --text:      light-dark(#16151a, #ecebe8);
+    --muted:     light-dark(#585660, #a9a6a1);
+ 
     --radius: 6px;
     --ease: cubic-bezier(.2, .7, .2, 1);
     --font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     --mono: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
   }
-  :root[data-accent="gold"] { --accent: light-dark(#946c00, #d9ad3f); }
-
   :root[data-theme="light"] { color-scheme: light; }
   :root[data-theme="dark"]  { color-scheme: dark; }
   :root[data-theme="black"] {
     color-scheme: dark;
     --bg: #000000;
-    --surface: #0a0a0b;
-    --raise: #151518;
-    --border: #28282d;
-    --border-hi: #45454d;
-    --text: #f0f0f2;
-    --muted: #9e9ea6;
+    --surface: #0a0a0a;
+    --raise: #151515;
+    --border: #282828;
+    --border-hi: #454545;
+    --text: #f0f0f0;
+    --muted: #9f9f9f;
   }
-
+ 
+  /* ── Accents ──────────────────────────────────────────────────────────
+     --accent  flat colour for lines/outlines (≥ 3:1 on the surfaces)
+     --ink     text-safe version (≥ 4.5:1), used for small text in light mode
+     --g1…g6   metal/jewel gradient stops: dark edge → body → shine → body → dark edge
+     Every value is light-dark(LIGHT MODE, DARK/BLACK MODE).                            */
+  :root, .sw[data-accent="ruby"] {
+    --accent: light-dark(#c0122c, #d8243c);
+    --ink:    light-dark(#c0122c, #d8243c);
+    --g1: light-dark(#730c1a, #6a0c19);
+    --g2: light-dark(#ae112b, #a1112b);
+    --g3: light-dark(#cf1d35, #cb1f38);
+    --g4: light-dark(#e5435a, #d93650);
+    --g5: light-dark(#b8122c, #a9122d);
+    --g6: light-dark(#730c1a, #650b19);
+  }
+  :root[data-accent="gold"], .sw[data-accent="gold"] {
+    --accent: light-dark(#b08008, #e2b13c);
+    --ink:    light-dark(#7d5a07, #e2b13c);
+    --g1: light-dark(#7a560a, #7d5a10);
+    --g2: light-dark(#b8860b, #c99528);
+    --g3: light-dark(#dba51f, #eec95f);
+    --g4: light-dark(#f3cf63, #fff3c4);
+    --g5: light-dark(#c9951a, #d9aa38);
+    --g6: light-dark(#7a560a, #7a560f);
+  }
+  :root[data-accent="copper"], .sw[data-accent="copper"] {
+    --accent: light-dark(#c75a1c, #e0773a);
+    --ink:    light-dark(#a8481a, #e0773a);
+    --g1: light-dark(#7a3412, #6b2a10);
+    --g2: light-dark(#b4501a, #b5541f);
+    --g3: light-dark(#d9702e, #e98a4a);
+    --g4: light-dark(#f0a070, #ffc9a0);
+    --g5: light-dark(#c4601f, #c8642a);
+    --g6: light-dark(#7a3412, #6b2a10);
+  }
+  :root[data-accent="emerald"], .sw[data-accent="emerald"] {
+    --accent: light-dark(#0f9467, #2fbf84);
+    --ink:    light-dark(#0b7a52, #2fbf84);
+    --g1: light-dark(#06533a, #0a4f36);
+    --g2: light-dark(#0b7a52, #168a5e);
+    --g3: light-dark(#14a373, #34d29b);
+    --g4: light-dark(#5ad6aa, #b8ffe2);
+    --g5: light-dark(#0f8d62, #1fa574);
+    --g6: light-dark(#06533a, #0a4f36);
+  }
+  :root[data-accent="cobalt"], .sw[data-accent="cobalt"] {
+    --accent: light-dark(#2a6df0, #5b9bff);
+    --ink:    light-dark(#1d5fd1, #5b9bff);
+    --g1: light-dark(#123a8c, #17368a);
+    --g2: light-dark(#1d5fd1, #2f66d6);
+    --g3: light-dark(#3a80f0, #6aa6ff);
+    --g4: light-dark(#8dbaff, #d6e7ff);
+    --g5: light-dark(#2a6ee0, #4585f0);
+    --g6: light-dark(#123a8c, #17368a);
+  }
+  :root[data-accent="silver"], .sw[data-accent="silver"] {
+    --accent: light-dark(#7a808c, #c3c7d1);
+    --ink:    light-dark(#5b606c, #c3c7d1);
+    --g1: light-dark(#3d414b, #5f646f);
+    --g2: light-dark(#656a77, #a4a9b5);
+    --g3: light-dark(#8f95a2, #dfe3ea);
+    --g4: light-dark(#cfd3dc, #ffffff);
+    --g5: light-dark(#727784, #adb2be);
+    --g6: light-dark(#3d414b, #5b606f);
+  }
+  /* declared on the same element as the stops, so swatches get their own colours */
+  :root, .sw {
+    --accent-grad: linear-gradient(90deg, var(--g1) 0%, var(--g2) 22%, var(--g3) 42%, var(--g4) 50%, var(--g5) 68%, var(--g6) 100%);
+    --accent-chip: linear-gradient(135deg, var(--g1) 0%, var(--g2) 28%, var(--g3) 46%, var(--g4) 54%, var(--g5) 76%, var(--g6) 100%);
+  }
+ 
+  /* ── Per-mode design ──────────────────────────────────────────────────
+     data-mode is "dark" (default), "light" or "black".
+     Each mode has its own accent usage, depth, effects and timing:
+       dark   soft and calm: gentle glow, cursor-following highlight, slow easing
+       light  accents carry the page: thick bars, tinted washes, coloured shadows, no glow
+       black  crisp and fast: tight glow, full accent outline on hover, no lifting             */
+  :root {
+    --t: .45s;           /* hover/transition speed */
+    --t-in: .55s;        /* entrance animation */
+    --rise-y: 10px;
+    --lift: -1px;
+    --hair-h: 2px;       /* page-top hairline */
+    --hair-fade: 22%;
+    --bar-h: 2px;        /* card top bar */
+    --line-bar: 0;       /* resting width of the card top bar (0–1) */
+    --eyebrow-h: 2px;
+    --under-h: 3px;      /* underline under the title word */
+    --halo-w: 70%;
+    --halo-h: 420px;
+    --halo-pct: 10%;
+    --halo: color-mix(in srgb, var(--accent) var(--halo-pct), transparent);
+    --card-rest: inset 0 1px 0 rgba(255, 255, 255, .035);
+    --card-hover: 0 8px 18px -14px rgba(0, 0, 0, .6), inset 0 1px 0 rgba(255, 255, 255, .04);
+    --hover-border: var(--border-hi);
+    --hover-wash: var(--surface);
+    --ring-o: 1;         /* cursor-following border highlight on hover */
+    --thumb-b: 1px;
+    --thumb-fill: var(--raise);
+    --thumb-glow: 0 0 8px -4px color-mix(in srgb, var(--accent) 55%, transparent);
+    --num-color: var(--muted);
+    --go-color: var(--muted);
+  }
+  :root[data-mode="light"] {
+    --t: .35s;
+    --t-in: .7s;
+    --rise-y: 14px;
+    --lift: -1px;
+    --hair-h: 4px;
+    --hair-fade: 8%;
+    --bar-h: 3px;
+    --line-bar: .16;
+    --eyebrow-h: 3px;
+    --under-h: 4px;
+    --halo-w: 90%;
+    --halo-h: 460px;
+    --halo-pct: 10%;
+    --card-rest: 0 1px 2px rgba(40, 30, 20, .06), 0 8px 22px -14px rgba(40, 30, 20, .24);
+    --card-hover: 0 1px 3px rgba(40, 30, 20, .06), 0 10px 22px -16px color-mix(in srgb, var(--accent) 38%, transparent);
+    --hover-border: color-mix(in srgb, var(--accent) 50%, var(--border));
+    --hover-wash: color-mix(in srgb, var(--accent) 4%, var(--surface));
+    --ring-o: 0;
+    --thumb-b: 2px;
+    --thumb-fill: color-mix(in srgb, var(--accent) 14%, var(--surface));
+    --thumb-glow: 0 1px 2px rgba(40, 30, 20, .14);
+    --num-color: var(--ink);
+    --go-color: var(--ink);
+  }
+  :root[data-mode="black"] {
+    --t: .18s;
+    --t-in: .3s;
+    --rise-y: 6px;
+    --lift: 0px;
+    --hair-fade: 10%;
+    --halo-w: 38%;
+    --halo-h: 160px;
+    --halo-pct: 17%;
+    --card-rest: none;
+    --card-hover: 0 0 22px -14px color-mix(in srgb, var(--accent) 80%, transparent);
+    --hover-border: var(--border);
+    --thumb-glow: 0 0 16px -2px color-mix(in srgb, var(--accent) 85%, transparent);
+  }
+ 
   * { box-sizing: border-box; margin: 0; }
   html { -webkit-text-size-adjust: 100%; }
   ::selection { background: color-mix(in srgb, var(--accent) 35%, transparent); }
-
+ 
   body {
     min-height: 100vh;
     min-height: 100dvh;
@@ -93,22 +246,24 @@ document.documentElement.dataset.accent = ACCENT;   // (leave this line as is)
     flex-direction: column;
     font-family: var(--font);
     color: var(--text);
-    background: radial-gradient(70% 420px at 50% 0, var(--halo), transparent) no-repeat, var(--bg);
+    background: radial-gradient(var(--halo-w) var(--halo-h) at 50% 0, var(--halo), transparent) no-repeat, var(--bg);
     line-height: 1.55;
     -webkit-font-smoothing: antialiased;
     transition: background-color .3s, color .3s;
   }
-  /* thin accent hairline across the top */
+  /* metallic hairline across the top, fading out at both ends */
   body::before {
-    content: ""; position: fixed; z-index: 5; inset: 0 0 auto 0; height: 2px; pointer-events: none;
-    background: linear-gradient(90deg, transparent, var(--accent) 50%, transparent);
+    content: ""; position: fixed; z-index: 5; inset: 0 0 auto 0; height: var(--hair-h); pointer-events: none;
+    background: var(--accent-grad);
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 var(--hair-fade), #000 calc(100% - var(--hair-fade)), transparent);
+            mask-image: linear-gradient(90deg, transparent, #000 var(--hair-fade), #000 calc(100% - var(--hair-fade)), transparent);
   }
-
+ 
   .wrap { width: min(1040px, 100% - 40px); margin-inline: auto; }
-
-  /* ── Header: theme switch only ── */
-  .top { padding-block: 20px; display: flex; justify-content: flex-end; }
-
+ 
+  /* ── Header: theme switch + accent picker ── */
+  .top { position: relative; z-index: 10; padding-block: 20px; display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+ 
   .seg {
     --i: 0; --w: 64px;
     position: relative; display: inline-grid; grid-template-columns: repeat(4, var(--w)); padding: 4px;
@@ -117,11 +272,12 @@ document.documentElement.dataset.accent = ACCENT;   // (leave this line as is)
   }
   .seg .thumb {
     position: absolute; top: 4px; bottom: 4px; left: 4px; width: var(--w);
-    background: var(--raise); border: 1px solid var(--accent); border-radius: 3px;
-    box-shadow: 0 0 12px -3px color-mix(in srgb, var(--accent) 70%, transparent);
+    border: var(--thumb-b) solid transparent; border-radius: 3px;
+    background: linear-gradient(var(--thumb-fill), var(--thumb-fill)) padding-box, var(--accent-grad) border-box;
+    box-shadow: var(--thumb-glow);
     transform: translateX(calc(var(--i) * 100%));
   }
-  .seg.ready .thumb { transition: transform .3s var(--ease), background-color .3s; }
+  .seg.ready .thumb { transition: transform .3s var(--ease); }
   .seg button {
     position: relative; z-index: 1; height: 30px; border: 0; border-radius: 3px; background: none;
     color: var(--muted); font: inherit; font-size: .8rem; font-weight: 550; letter-spacing: .01em; cursor: pointer;
@@ -130,75 +286,114 @@ document.documentElement.dataset.accent = ACCENT;   // (leave this line as is)
   .seg button[aria-checked="true"] { color: var(--text); }
   .seg button:not([aria-checked="true"]):hover { color: var(--text); }
   .seg button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-
+ 
+  .acc { position: relative; }
+  .acc-btn {
+    width: 40px; height: 40px; display: grid; place-items: center; padding: 0; cursor: pointer;
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    transition: border-color .2s, background-color .3s;
+  }
+  .acc-btn:hover, .acc-btn[aria-expanded="true"] { border-color: var(--border-hi); }
+  .acc-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .acc-btn i { width: 14px; height: 14px; border-radius: 3px; background: var(--accent-chip); }
+ 
+  .pop {
+    position: absolute; top: calc(100% + 8px); right: 0; padding: 10px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    box-shadow: 0 14px 34px -14px light-dark(rgba(40, 30, 20, .35), rgba(0, 0, 0, .8));
+    opacity: 0; visibility: hidden; transform: translateY(-4px);
+    transition: opacity .2s, transform .25s var(--ease), visibility 0s .25s;
+  }
+  .pop.open { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+  .sws { display: grid; grid-template-columns: repeat(6, 28px); gap: 6px; }
+  .sw {
+    width: 28px; height: 28px; padding: 0; border: 0; border-radius: 4px; cursor: pointer;
+    background: var(--accent-chip); transition: transform .2s var(--ease);
+  }
+  .sw:hover { transform: translateY(-1px); }
+  .sw[aria-checked="true"] { outline: 2px solid var(--text); outline-offset: 2px; }
+  .sw:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .acc-name { margin-top: 12px; font: 600 .68rem var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+ 
   /* ── Hero ── */
   .hero { padding-block: clamp(32px, 8vw, 80px) clamp(28px, 5vw, 48px); }
   .eyebrow {
     display: flex; align-items: center; gap: 12px; margin-bottom: 22px;
     font: 600 .74rem var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--muted);
   }
-  .eyebrow::before { content: ""; width: 32px; height: 2px; background: var(--accent); }
+  .eyebrow::before { content: ""; width: 32px; height: var(--eyebrow-h); background: linear-gradient(90deg, var(--g2), var(--g3) 55%, var(--g4)); }
   h1 { max-width: 20ch; font-size: clamp(2.2rem, 6vw, 3.75rem); line-height: 1.06; letter-spacing: -.03em; font-weight: 700; }
   h1 em {
     font-style: normal; padding-bottom: .06em;
-    background: linear-gradient(var(--accent), var(--accent)) no-repeat 0 100% / 100% 3px;
+    background: var(--accent-grad) no-repeat 0 100% / 100% var(--under-h);
     animation: draw .9s .25s var(--ease) both;
   }
-  @keyframes draw { from { background-size: 0% 3px; } }
+  @keyframes draw { from { background-size: 0% var(--under-h); } }
   .sub { margin-top: 20px; max-width: 48ch; color: var(--muted); font-size: clamp(1rem, 2.2vw, 1.1rem); }
-
+ 
   /* ── Cards ── */
   main { flex: 1; padding-bottom: 64px; }
   .grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); }
-
+ 
   .card {
     position: relative; display: flex; flex-direction: column; gap: 10px; min-height: 172px; padding: 22px 22px 24px;
     color: inherit; text-decoration: none;
     background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
-    transition: border-color .25s, transform .3s var(--ease), background-color .3s;
-    animation: rise .55s var(--ease) both; animation-delay: calc(var(--i) * 60ms);
+    box-shadow: var(--card-rest);
+    transition: border-color var(--t), transform var(--t) var(--ease), background-color var(--t), box-shadow var(--t) var(--ease);
+    animation: rise var(--t-in) var(--ease) both; animation-delay: calc(var(--i) * 60ms);
   }
-  @keyframes rise { from { opacity: 0; transform: translateY(10px); } }
-
-  /* accent line that sweeps across the top edge */
+  @keyframes rise { from { opacity: 0; transform: translateY(var(--rise-y)); } }
+ 
+  /* metallic bar on the top edge: a short stub in light mode, sweeps out on hover */
   .card::before {
-    content: ""; position: absolute; top: -1px; left: -1px; right: -1px; height: 2px;
-    background: var(--accent); border-radius: var(--radius) var(--radius) 0 0;
-    transform: scaleX(0); transform-origin: left; transition: transform .45s var(--ease);
+    content: ""; position: absolute; top: -1px; left: -1px; right: -1px; height: var(--bar-h);
+    background: var(--accent-grad) 100% 0 / 200% 100%; border-radius: var(--radius) var(--radius) 0 0;
+    transform: scaleX(var(--line-bar)); transform-origin: left;
+    transition: transform calc(var(--t) + .1s) var(--ease), background-position .9s var(--ease);
   }
-  /* thin border highlight that follows the cursor */
+  /* thin border highlight: follows the cursor (dark), full outline (black), off (light) */
   .card::after {
     content: ""; position: absolute; inset: -1px; padding: 1px; border-radius: inherit; pointer-events: none;
-    background: radial-gradient(240px circle at var(--mx, 50%) var(--my, 50%), var(--accent), transparent 65%);
+    background: radial-gradient(240px circle at var(--mx, 50%) var(--my, 50%), var(--g3), transparent 65%);
     -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
     -webkit-mask-composite: xor;
             mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
             mask-composite: exclude;
-    opacity: 0; transition: opacity .3s;
+    opacity: 0; transition: opacity var(--t);
   }
+  .card > * { position: relative; z-index: 1; }   /* content stays above the effects */
+  /* black: same top-bar sweep + cursor-following border as dark, but tighter and brighter so it reads on pure black */
+  :root[data-mode="black"] .card::after {
+    background: radial-gradient(170px circle at var(--mx, 50%) var(--my, 50%), var(--g4), var(--g3) 35%, transparent 72%);
+  }
+ 
   .card:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-  .card:focus-visible::before { transform: scaleX(1); }
+  .card:focus-visible::before { transform: scaleX(1); background-position: 0 0; }
   @media (hover: hover) {
-    .card:hover { border-color: var(--border-hi); transform: translateY(-2px); }
-    .card:hover::before { transform: scaleX(1); }
-    .card:hover::after { opacity: 1; }
-    .card:hover .go { color: var(--accent); transform: translate(3px, -3px); }
+    .card:hover {
+      border-color: var(--hover-border); background-color: var(--hover-wash);
+      transform: translateY(var(--lift)); box-shadow: var(--card-hover);
+    }
+    .card:hover::before { transform: scaleX(1); background-position: 0 0; }
+    .card:hover::after { opacity: var(--ring-o); }
+    .card:hover .go { color: var(--ink); transform: translate(3px, -3px); }
   }
-
+ 
   .meta { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
-  .num { font: 600 .75rem var(--mono); letter-spacing: .12em; color: var(--muted); }
-  .go { display: grid; color: var(--muted); transition: color .25s, transform .3s var(--ease); }
+  .num { font: 600 .75rem var(--mono); letter-spacing: .12em; color: var(--num-color); }
+  .go { display: grid; color: var(--go-color); transition: color var(--t), transform var(--t) var(--ease); }
   .go svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
-
+ 
   .icon {
     width: 40px; height: 40px; display: grid; place-items: center; margin-bottom: 4px; overflow: hidden;
     font-size: 20px; line-height: 1; background: var(--raise); border: 1px solid var(--border); border-radius: 4px;
   }
   .icon img { width: 100%; height: 100%; padding: 7px; object-fit: contain; }
-
+ 
   .card h2 { font-size: 1.2rem; font-weight: 650; letter-spacing: -.012em; line-height: 1.3; }
   .card p { color: var(--muted); font-size: .96rem; }
-
+ 
   /* ── Footer ── */
   footer { padding-block: 24px 32px; border-top: 1px solid var(--border); color: var(--muted); font-size: .87rem; }
   footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; }
@@ -206,24 +401,28 @@ document.documentElement.dataset.accent = ACCENT;   // (leave this line as is)
     font: .92em var(--mono); padding: 1px 6px; color: var(--text);
     background: var(--surface); border: 1px solid var(--border); border-radius: 3px;
   }
-  footer a { color: var(--text); text-decoration: none; border-bottom: 1px solid var(--accent); transition: border-width .15s; }
+  footer a {
+    color: var(--text); text-decoration: none;
+    border-bottom: 1px solid transparent; border-image: var(--accent-grad) 1;
+    transition: border-width .15s;
+  }
   footer a:hover { border-bottom-width: 2px; }
   footer a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-
+ 
   /* ── Small screens ── */
   @media (max-width: 520px) {
     .wrap { width: calc(100% - 32px); }
     .card { min-height: 0; padding: 18px 18px 20px; }
   }
-  @media (max-width: 380px) { .seg { --w: 58px; } }
-
+  @media (max-width: 380px) { .seg { --w: 56px; } }
+ 
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; }
   }
 </style>
 </head>
 <body>
-
+ 
 <header class="top wrap">
   <div class="seg" id="theme" role="radiogroup" aria-label="Theme">
     <span class="thumb" aria-hidden="true"></span>
@@ -232,90 +431,173 @@ document.documentElement.dataset.accent = ACCENT;   // (leave this line as is)
     <button type="button" role="radio" data-value="dark"   title="Dark grey">Dark</button>
     <button type="button" role="radio" data-value="black"  title="Pure black">Black</button>
   </div>
+ 
+  <div class="acc" id="accent">
+    <button type="button" class="acc-btn" id="accent-btn" title="Accent colour" aria-label="Accent colour"
+            aria-haspopup="true" aria-expanded="false" aria-controls="accent-pop"><i></i></button>
+    <div class="pop" id="accent-pop" role="radiogroup" aria-label="Accent colour">
+      <div class="sws" id="sws"></div>
+      <p class="acc-name" id="acc-name"></p>
+    </div>
+  </div>
 </header>
-
+ 
 <main class="wrap">
   <section class="hero">
     <p class="eyebrow" id="count"></p>
     <h1>Random things I decided to make <em>shareable</em></h1>
     <p class="sub">A growing pile of small tools, programs and study pages. New things show up whenever I make something.</p>
   </section>
-
+ 
   <div class="grid" id="grid"></div>
   <noscript><p style="color:var(--muted)">This page needs JavaScript to list the projects.</p></noscript>
 </main>
-
+ 
 <footer>
   <div class="wrap">
     <span>Things in the <code>AI</code> folder are made entirely by AI.</span>
     <a href="https://github.com/mamrk33/random">View on GitHub ↗</a>
   </div>
 </footer>
-
+ 
 <script>
 (() => {
-  /* ───────── Theme: system / light / dark / black ───────── */
   const root = document.documentElement;
+  const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+ 
+  /* radio-group behaviour (click + arrow keys) shared by the theme switch and the swatches */
+  function roving(group, items, pick) {
+    items.forEach(b => b.addEventListener("click", () => pick(b)));
+    group.addEventListener("keydown", e => {
+      const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+      if (!d) return;
+      e.preventDefault();
+      const cur = items.findIndex(b => b.getAttribute("aria-checked") === "true");
+      const next = items[(cur + d + items.length) % items.length];
+      pick(next);
+      next.focus();
+    });
+  }
+  const save = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+ 
+  /* ───────── Theme: system / light / dark / black ───────── */
   const seg = document.getElementById("theme");
   const btns = [...seg.querySelectorAll("button")];
   const order = btns.map(b => b.dataset.value);
-
-  function setTheme(value, save) {
+  const dark = matchMedia("(prefers-color-scheme: dark)");
+ 
+  function applyMode() {                 // the mode that is actually shown
+    const t = root.dataset.theme;
+    root.dataset.mode = t === "system" ? (dark.matches ? "dark" : "light") : t;
+  }
+  function setTheme(value, persist) {
     root.dataset.theme = value;
+    applyMode();
     seg.style.setProperty("--i", order.indexOf(value));
     btns.forEach(b => {
       const on = b.dataset.value === value;
       b.setAttribute("aria-checked", on);
       b.tabIndex = on ? 0 : -1;
     });
-    if (save) { try { localStorage.setItem("theme", value); } catch (e) {} }
+    if (persist) save("theme", value);
   }
-  btns.forEach(b => b.addEventListener("click", () => setTheme(b.dataset.value, true)));
-  seg.addEventListener("keydown", e => {
-    const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
-    if (!d) return;
-    e.preventDefault();
-    const next = btns[(order.indexOf(root.dataset.theme) + d + order.length) % order.length];
-    setTheme(next.dataset.value, true);
-    next.focus();
-  });
+  roving(seg, btns, b => setTheme(b.dataset.value, true));
+  dark.addEventListener("change", applyMode);
   setTheme(root.dataset.theme, false);
   requestAnimationFrame(() => requestAnimationFrame(() => seg.classList.add("ready")));
-
+ 
+  /* ───────── Accent picker ───────── */
+  const ACCENTS = [
+    { id: "ruby",    name: "Ruby",    fav: "#d8243c" },
+    { id: "gold",    name: "Gold",    fav: "#e2b13c" },
+    { id: "copper",  name: "Copper",  fav: "#e0773a" },
+    { id: "emerald", name: "Emerald", fav: "#2fbf84" },
+    { id: "cobalt",  name: "Cobalt",  fav: "#5b9bff" },
+    { id: "silver",  name: "Silver",  fav: "#c3c7d1" },
+  ];
+  const accWrap = document.getElementById("accent");
+  const accBtn = document.getElementById("accent-btn");
+  const pop = document.getElementById("accent-pop");
+  const nameEl = document.getElementById("acc-name");
+  const swEls = ACCENTS.map(a => {
+    const b = el("button", "sw");
+    b.type = "button";
+    b.setAttribute("role", "radio");
+    b.dataset.accent = a.id;
+    b.title = a.name;
+    b.setAttribute("aria-label", a.name);
+    document.getElementById("sws").append(b);
+    return b;
+  });
+  const favicon = el("link");
+  favicon.rel = "icon";
+  document.head.append(favicon);
+ 
+  const accentOf = id => ACCENTS.find(a => a.id === id);
+  function setAccent(id, persist) {
+    const a = accentOf(id);
+    root.dataset.accent = a.id;
+    swEls.forEach(b => { const on = b.dataset.accent === a.id; b.setAttribute("aria-checked", on); b.tabIndex = on ? 0 : -1; });
+    nameEl.textContent = a.name;
+    favicon.href = "data:image/svg+xml," + encodeURIComponent(
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="5" fill="#0c0c0d"/><rect x="9" y="9" width="14" height="14" rx="2" fill="none" stroke="${a.fav}" stroke-width="2.5"/></svg>`);
+    if (persist) save("accent", a.id);
+  }
+  roving(pop, swEls, b => setAccent(b.dataset.accent, true));
+  setAccent(accentOf(root.dataset.accent) ? root.dataset.accent : (accentOf(ACCENT) ? ACCENT : ACCENTS[0].id), false);
+ 
+  swEls.forEach(b => {                               // show the hovered/focused colour's name
+    const reset = () => { nameEl.textContent = accentOf(root.dataset.accent).name; };
+    b.addEventListener("mouseenter", () => { nameEl.textContent = b.title; });
+    b.addEventListener("focus", () => { nameEl.textContent = b.title; });
+    b.addEventListener("mouseleave", reset);
+    b.addEventListener("blur", reset);
+  });
+ 
+  function setOpen(open) {
+    pop.classList.toggle("open", open);
+    accBtn.setAttribute("aria-expanded", open);
+    if (open) (swEls.find(b => b.getAttribute("aria-checked") === "true") || swEls[0]).focus({ preventScroll: true });
+  }
+  accBtn.addEventListener("click", () => setOpen(!pop.classList.contains("open")));
+  document.addEventListener("pointerdown", e => { if (!accWrap.contains(e.target)) setOpen(false); });
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape" && pop.classList.contains("open")) { setOpen(false); accBtn.focus(); }
+  });
+ 
   /* ───────── Projects ───────── */
   const grid = document.getElementById("grid");
-  const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
   const ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>';
   const IS_IMAGE = /\.(svg|png|jpe?g|webp|gif|ico|avif)(\?.*)?$/i;
-
+ 
   function card(p, i) {
     const a = el("a", "card");
     a.href = p.href;
     a.style.setProperty("--i", i);
     if (/^https?:\/\//.test(p.href)) { a.target = "_blank"; a.rel = "noopener"; }
-
+ 
     const meta = el("div", "meta");
     const num = el("span", "num", String(i + 1).padStart(2, "0"));
     num.setAttribute("aria-hidden", "true");
     const go = el("span", "go"); go.innerHTML = ARROW;
     meta.append(num, go);
     a.append(meta);
-
+ 
     if (p.icon) {                                   // optional
       const ic = el("span", "icon");
       if (IS_IMAGE.test(p.icon)) { const im = el("img"); im.src = p.icon; im.alt = ""; im.loading = "lazy"; ic.append(im); }
       else ic.textContent = p.icon;
       a.append(ic);
     }
-
+ 
     a.append(el("h2", null, p.title));
     if (p.description) a.append(el("p", null, p.description));
     return a;
   }
-
+ 
   grid.replaceChildren(...PROJECTS.map(card));
   document.getElementById("count").textContent = PROJECTS.length + (PROJECTS.length === 1 ? " thing" : " things") + " so far";
-
+ 
   /* border highlight follows the cursor */
   grid.addEventListener("pointermove", e => {
     const c = e.target.closest(".card");
@@ -324,15 +606,8 @@ document.documentElement.dataset.accent = ACCENT;   // (leave this line as is)
     c.style.setProperty("--mx", e.clientX - r.left + "px");
     c.style.setProperty("--my", e.clientY - r.top + "px");
   });
-
-  /* favicon in the accent colour */
-  const col = ACCENT === "gold" ? "#d9ad3f" : "#e0213f";
-  const icon = document.createElement("link");
-  icon.rel = "icon";
-  icon.href = "data:image/svg+xml," + encodeURIComponent(
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="5" fill="#0c0c0d"/><rect x="9" y="9" width="14" height="14" rx="2" fill="none" stroke="${col}" stroke-width="2.5"/></svg>`);
-  document.head.append(icon);
 })();
 </script>
 </body>
 </html>
+ 
