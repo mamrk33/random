@@ -2,13 +2,21 @@
 <html lang="en" data-theme="system">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Random things</title>
 <meta name="description" content="Random things I decided to make shareable: small tools, programs and study pages.">
 <meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#f3f2ef" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#181716" media="(prefers-color-scheme: dark)">
- 
+<meta name="theme-color" id="theme-color" content="#181716">   <!-- kept in sync with the active mode by the scripts below -->
+
+<!-- Install as an app (Android / iOS / desktop) -->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Random">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+
 <!-- Apply the saved theme/accent and work out the active mode before first paint (prevents a flash).
      data-theme = what was picked (system/light/dark/black); data-mode = what is actually shown (light/dark/black). -->
 <script>
@@ -22,9 +30,11 @@
     r.dataset.theme = t;
     if (a && /^[a-z]{3,12}$/.test(a)) r.dataset.accent = a;
     r.dataset.mode = t === "system" ? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light") : t;
+    var m = document.getElementById("theme-color");
+    if (m) m.content = { light: "#f3f2ef", dark: "#181716", black: "#000000" }[r.dataset.mode];
   })();
 </script>
- 
+
 <!-- ╔══════════════════════════════════════════════════════════════════╗
      ║  ADD NEW THINGS HERE                                             ║
      ║  Copy one { ... }, paste it into the list, edit the fields.      ║
@@ -35,7 +45,7 @@
 // Default accent: "ruby", "gold", "copper", "emerald", "cobalt" or "silver".
 // (A visitor's own pick from the little swatch button is remembered and wins over this.)
 const ACCENT = "ruby";
- 
+
 const PROJECTS = [
   {
     title: "Diskrétna matematika",
@@ -47,7 +57,7 @@ const PROJECTS = [
     description: "Riešenia niektorých predchádzajúcich zápočtov.",
     href: "AI/pisomka_z_logickych_systemov.html",
   },
- 
+
   // ➕ Template:
   // {
   //   title: "My new tool",
@@ -56,16 +66,16 @@ const PROJECTS = [
   //   icon: "img/my-new-tool.svg",   // optional
   // },
 ];
- 
+
 if (!document.documentElement.dataset.accent) document.documentElement.dataset.accent = ACCENT;   // (leave this line as is)
 </script>
- 
+
 <style>
   /* ── Colours ──────────────────────────────────────────────────────────
      light-dark(LIGHT, DARK). "system" follows the OS: light, or the dark grey mode. */
   :root {
     color-scheme: light dark;
- 
+
     --bg:        light-dark(#f3f2ef, #181716);
     --surface:   light-dark(#ffffff, #201f1e);
     --raise:     light-dark(#ebe9e4, #2b2a28);
@@ -73,7 +83,7 @@ if (!document.documentElement.dataset.accent) document.documentElement.dataset.a
     --border-hi: light-dark(#a19d94, #55514d);
     --text:      light-dark(#16151a, #ecebe8);
     --muted:     light-dark(#585660, #a9a6a1);
- 
+
     --radius: 6px;
     --ease: cubic-bezier(.2, .7, .2, 1);
     --font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -91,7 +101,7 @@ if (!document.documentElement.dataset.accent) document.documentElement.dataset.a
     --text: #f0f0f0;
     --muted: #9f9f9f;
   }
- 
+
   /* ── Accents ──────────────────────────────────────────────────────────
      --accent  flat colour for lines/outlines (≥ 3:1 on the surfaces)
      --ink     text-safe version (≥ 4.5:1), used for small text in light mode
@@ -162,7 +172,7 @@ if (!document.documentElement.dataset.accent) document.documentElement.dataset.a
     --accent-grad: linear-gradient(90deg, var(--g1) 0%, var(--g2) 22%, var(--g3) 42%, var(--g4) 50%, var(--g5) 68%, var(--g6) 100%);
     --accent-chip: linear-gradient(135deg, var(--g1) 0%, var(--g2) 28%, var(--g3) 46%, var(--g4) 54%, var(--g5) 76%, var(--g6) 100%);
   }
- 
+
   /* ── Per-mode design ──────────────────────────────────────────────────
      data-mode is "dark" (default), "light" or "black".
      Each mode has its own accent usage, depth, effects and timing:
@@ -234,11 +244,11 @@ if (!document.documentElement.dataset.accent) document.documentElement.dataset.a
     --hover-border: var(--border);
     --thumb-glow: 0 0 16px -2px color-mix(in srgb, var(--accent) 85%, transparent);
   }
- 
+
   * { box-sizing: border-box; margin: 0; }
-  html { -webkit-text-size-adjust: 100%; }
+  html { -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
   ::selection { background: color-mix(in srgb, var(--accent) 35%, transparent); }
- 
+
   body {
     min-height: 100vh;
     min-height: 100dvh;
@@ -249,6 +259,7 @@ if (!document.documentElement.dataset.accent) document.documentElement.dataset.a
     background: radial-gradient(var(--halo-w) var(--halo-h) at 50% 0, var(--halo), transparent) no-repeat, var(--bg);
     line-height: 1.55;
     -webkit-font-smoothing: antialiased;
+    padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);   /* notch in landscape (installed app) */
     transition: background-color .3s, color .3s;
   }
   /* metallic hairline across the top, fading out at both ends */
@@ -258,12 +269,12 @@ if (!document.documentElement.dataset.accent) document.documentElement.dataset.a
     -webkit-mask-image: linear-gradient(90deg, transparent, #000 var(--hair-fade), #000 calc(100% - var(--hair-fade)), transparent);
             mask-image: linear-gradient(90deg, transparent, #000 var(--hair-fade), #000 calc(100% - var(--hair-fade)), transparent);
   }
- 
+
   .wrap { width: min(1040px, 100% - 40px); margin-inline: auto; }
- 
+
   /* ── Header: theme switch + accent picker ── */
   .top { position: relative; z-index: 10; padding-block: 20px; display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
- 
+
   .seg {
     --i: 0; --w: 64px;
     position: relative; display: inline-grid; grid-template-columns: repeat(4, var(--w)); padding: 4px;
@@ -286,7 +297,7 @@ if (!document.documentElement.dataset.accent) document.documentElement.dataset.a
   .seg button[aria-checked="true"] { color: var(--text); }
   .seg button:not([aria-checked="true"]):hover { color: var(--text); }
   .seg button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
- 
+
   .acc { position: relative; }
   .acc-btn {
     width: 40px; height: 40px; display: grid; place-items: center; padding: 0; cursor: pointer;
@@ -296,7 +307,7 @@ if (!document.documentElement.dataset.accent) document.documentElement.dataset.a
   .acc-btn:hover, .acc-btn[aria-expanded="true"] { border-color: var(--border-hi); }
   .acc-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .acc-btn i { width: 14px; height: 14px; border-radius: 3px; background: var(--accent-chip); }
- 
+
   .pop {
     position: absolute; top: calc(100% + 8px); right: 0; padding: 10px;
     background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
@@ -314,7 +325,7 @@ if (!document.documentElement.dataset.accent) document.documentElement.dataset.a
   .sw[aria-checked="true"] { outline: 2px solid var(--text); outline-offset: 2px; }
   .sw:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .acc-name { margin-top: 12px; font: 600 .68rem var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
- 
+
   /* ── Hero ── */
   .hero { padding-block: clamp(32px, 8vw, 80px) clamp(28px, 5vw, 48px); }
   .eyebrow {
@@ -330,11 +341,11 @@ if (!document.documentElement.dataset.accent) document.documentElement.dataset.a
   }
   @keyframes draw { from { background-size: 0% var(--under-h); } }
   .sub { margin-top: 20px; max-width: 48ch; color: var(--muted); font-size: clamp(1rem, 2.2vw, 1.1rem); }
- 
+
   /* ── Cards ── */
   main { flex: 1; padding-bottom: 64px; }
   .grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); }
- 
+
   .card {
     position: relative; display: flex; flex-direction: column; gap: 10px; min-height: 172px; padding: 22px 22px 24px;
     color: inherit; text-decoration: none;
@@ -344,7 +355,7 @@ if (!document.documentElement.dataset.accent) document.documentElement.dataset.a
     animation: rise var(--t-in) var(--ease) both; animation-delay: calc(var(--i) * 60ms);
   }
   @keyframes rise { from { opacity: 0; transform: translateY(var(--rise-y)); } }
- 
+
   /* metallic bar on the top edge: a short stub in light mode, sweeps out on hover */
   .card::before {
     content: ""; position: absolute; top: -1px; left: -1px; right: -1px; height: var(--bar-h);
@@ -367,7 +378,7 @@ if (!document.documentElement.dataset.accent) document.documentElement.dataset.a
   :root[data-mode="black"] .card::after {
     background: radial-gradient(170px circle at var(--mx, 50%) var(--my, 50%), var(--g4), var(--g3) 35%, transparent 72%);
   }
- 
+
   .card:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
   .card:focus-visible::before { transform: scaleX(1); background-position: 0 0; }
   @media (hover: hover) {
@@ -379,23 +390,23 @@ if (!document.documentElement.dataset.accent) document.documentElement.dataset.a
     .card:hover::after { opacity: var(--ring-o); }
     .card:hover .go { color: var(--ink); transform: translate(3px, -3px); }
   }
- 
+
   .meta { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
   .num { font: 600 .75rem var(--mono); letter-spacing: .12em; color: var(--num-color); }
   .go { display: grid; color: var(--go-color); transition: color var(--t), transform var(--t) var(--ease); }
   .go svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
- 
+
   .icon {
     width: 40px; height: 40px; display: grid; place-items: center; margin-bottom: 4px; overflow: hidden;
     font-size: 20px; line-height: 1; background: var(--raise); border: 1px solid var(--border); border-radius: 4px;
   }
   .icon img { width: 100%; height: 100%; padding: 7px; object-fit: contain; }
- 
+
   .card h2 { font-size: 1.2rem; font-weight: 650; letter-spacing: -.012em; line-height: 1.3; }
   .card p { color: var(--muted); font-size: .96rem; }
- 
+
   /* ── Footer ── */
-  footer { padding-block: 24px 32px; border-top: 1px solid var(--border); color: var(--muted); font-size: .87rem; }
+  footer { padding-block: 24px calc(32px + env(safe-area-inset-bottom)); border-top: 1px solid var(--border); color: var(--muted); font-size: .87rem; }
   footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; }
   footer code {
     font: .92em var(--mono); padding: 1px 6px; color: var(--text);
@@ -408,21 +419,28 @@ if (!document.documentElement.dataset.accent) document.documentElement.dataset.a
   }
   footer a:hover { border-bottom-width: 2px; }
   footer a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
- 
+
   /* ── Small screens ── */
   @media (max-width: 520px) {
     .wrap { width: calc(100% - 32px); }
     .card { min-height: 0; padding: 18px 18px 20px; }
   }
   @media (max-width: 380px) { .seg { --w: 56px; } }
- 
+  /* touch screens: bigger tap targets */
+  @media (pointer: coarse) {
+    .seg button { height: 36px; }
+    .acc-btn { width: 46px; height: 46px; }
+    .sws { grid-template-columns: repeat(6, 34px); gap: 8px; }
+    .sw { width: 34px; height: 34px; }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; }
   }
 </style>
 </head>
 <body>
- 
+
 <header class="top wrap">
   <div class="seg" id="theme" role="radiogroup" aria-label="Theme">
     <span class="thumb" aria-hidden="true"></span>
@@ -431,7 +449,7 @@ if (!document.documentElement.dataset.accent) document.documentElement.dataset.a
     <button type="button" role="radio" data-value="dark"   title="Dark grey">Dark</button>
     <button type="button" role="radio" data-value="black"  title="Pure black">Black</button>
   </div>
- 
+
   <div class="acc" id="accent">
     <button type="button" class="acc-btn" id="accent-btn" title="Accent colour" aria-label="Accent colour"
             aria-haspopup="true" aria-expanded="false" aria-controls="accent-pop"><i></i></button>
@@ -441,30 +459,30 @@ if (!document.documentElement.dataset.accent) document.documentElement.dataset.a
     </div>
   </div>
 </header>
- 
+
 <main class="wrap">
   <section class="hero">
     <p class="eyebrow" id="count"></p>
     <h1>Random things I decided to make <em>shareable</em></h1>
     <p class="sub">A growing pile of small tools, programs and study pages. New things show up whenever I make something.</p>
   </section>
- 
+
   <div class="grid" id="grid"></div>
   <noscript><p style="color:var(--muted)">This page needs JavaScript to list the projects.</p></noscript>
 </main>
- 
+
 <footer>
   <div class="wrap">
     <span>Things in the <code>AI</code> folder are made entirely by AI.</span>
     <a href="https://github.com/mamrk33/random">View on GitHub ↗</a>
   </div>
 </footer>
- 
+
 <script>
 (() => {
   const root = document.documentElement;
   const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
- 
+
   /* radio-group behaviour (click + arrow keys) shared by the theme switch and the swatches */
   function roving(group, items, pick) {
     items.forEach(b => b.addEventListener("click", () => pick(b)));
@@ -479,16 +497,18 @@ if (!document.documentElement.dataset.accent) document.documentElement.dataset.a
     });
   }
   const save = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
- 
+
   /* ───────── Theme: system / light / dark / black ───────── */
   const seg = document.getElementById("theme");
   const btns = [...seg.querySelectorAll("button")];
   const order = btns.map(b => b.dataset.value);
   const dark = matchMedia("(prefers-color-scheme: dark)");
- 
+
   function applyMode() {                 // the mode that is actually shown
     const t = root.dataset.theme;
     root.dataset.mode = t === "system" ? (dark.matches ? "dark" : "light") : t;
+    const m = document.getElementById("theme-color");
+    if (m) m.content = { light: "#f3f2ef", dark: "#181716", black: "#000000" }[root.dataset.mode];
   }
   function setTheme(value, persist) {
     root.dataset.theme = value;
@@ -505,7 +525,7 @@ if (!document.documentElement.dataset.accent) document.documentElement.dataset.a
   dark.addEventListener("change", applyMode);
   setTheme(root.dataset.theme, false);
   requestAnimationFrame(() => requestAnimationFrame(() => seg.classList.add("ready")));
- 
+
   /* ───────── Accent picker ───────── */
   const ACCENTS = [
     { id: "ruby",    name: "Ruby",    fav: "#d8243c" },
@@ -532,7 +552,7 @@ if (!document.documentElement.dataset.accent) document.documentElement.dataset.a
   const favicon = el("link");
   favicon.rel = "icon";
   document.head.append(favicon);
- 
+
   const accentOf = id => ACCENTS.find(a => a.id === id);
   function setAccent(id, persist) {
     const a = accentOf(id);
@@ -545,7 +565,7 @@ if (!document.documentElement.dataset.accent) document.documentElement.dataset.a
   }
   roving(pop, swEls, b => setAccent(b.dataset.accent, true));
   setAccent(accentOf(root.dataset.accent) ? root.dataset.accent : (accentOf(ACCENT) ? ACCENT : ACCENTS[0].id), false);
- 
+
   swEls.forEach(b => {                               // show the hovered/focused colour's name
     const reset = () => { nameEl.textContent = accentOf(root.dataset.accent).name; };
     b.addEventListener("mouseenter", () => { nameEl.textContent = b.title; });
@@ -553,7 +573,7 @@ if (!document.documentElement.dataset.accent) document.documentElement.dataset.a
     b.addEventListener("mouseleave", reset);
     b.addEventListener("blur", reset);
   });
- 
+
   function setOpen(open) {
     pop.classList.toggle("open", open);
     accBtn.setAttribute("aria-expanded", open);
@@ -564,40 +584,45 @@ if (!document.documentElement.dataset.accent) document.documentElement.dataset.a
   document.addEventListener("keydown", e => {
     if (e.key === "Escape" && pop.classList.contains("open")) { setOpen(false); accBtn.focus(); }
   });
- 
+
   /* ───────── Projects ───────── */
   const grid = document.getElementById("grid");
   const ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>';
   const IS_IMAGE = /\.(svg|png|jpe?g|webp|gif|ico|avif)(\?.*)?$/i;
- 
+
   function card(p, i) {
     const a = el("a", "card");
     a.href = p.href;
     a.style.setProperty("--i", i);
     if (/^https?:\/\//.test(p.href)) { a.target = "_blank"; a.rel = "noopener"; }
- 
+
     const meta = el("div", "meta");
     const num = el("span", "num", String(i + 1).padStart(2, "0"));
     num.setAttribute("aria-hidden", "true");
     const go = el("span", "go"); go.innerHTML = ARROW;
     meta.append(num, go);
     a.append(meta);
- 
+
     if (p.icon) {                                   // optional
       const ic = el("span", "icon");
       if (IS_IMAGE.test(p.icon)) { const im = el("img"); im.src = p.icon; im.alt = ""; im.loading = "lazy"; ic.append(im); }
       else ic.textContent = p.icon;
       a.append(ic);
     }
- 
+
     a.append(el("h2", null, p.title));
     if (p.description) a.append(el("p", null, p.description));
     return a;
   }
- 
+
   grid.replaceChildren(...PROJECTS.map(card));
+  /* offline support (needs https or localhost, which GitHub Pages provides) */
+  if ("serviceWorker" in navigator && location.protocol !== "file:") {
+    addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+  }
+
   document.getElementById("count").textContent = PROJECTS.length + (PROJECTS.length === 1 ? " thing" : " things") + " so far";
- 
+
   /* border highlight follows the cursor */
   grid.addEventListener("pointermove", e => {
     const c = e.target.closest(".card");
@@ -610,4 +635,3 @@ if (!document.documentElement.dataset.accent) document.documentElement.dataset.a
 </script>
 </body>
 </html>
- 
